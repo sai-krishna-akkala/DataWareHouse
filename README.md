@@ -1,5 +1,5 @@
 
-# 🏗️ CRM + ERP SQL Data Warehouse Project
+# 🏗️ SQL Data Warehouse Project
 
 A comprehensive **Data Warehouse** built using T-SQL to integrate and transform CRM and ERP datasets into clean, analysis-ready reporting views for business intelligence.
 
