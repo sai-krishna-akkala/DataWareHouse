@@ -1,94 +1,88 @@
+# 🏗️ End-to-End SQL Data Warehouse (Medallion Architecture)
 
-# 🏗️ SQL Data Warehouse Project
+> **T-SQL & SQL Server Data Engineering Project** integrating **116,294 raw CRM & ERP records** across **Bronze → Silver → Gold** layers into an analytics-ready Star Schema for Power BI & Tableau reporting.
 
-A comprehensive **Data Warehouse** built using T-SQL to integrate and transform CRM and ERP datasets into clean, analysis-ready reporting views for business intelligence.
-
----
-
-### 📌 Data Warehouse Architecture
-![Architecture Diagram](https://drive.google.com/uc?export=view&id=1QQNkvsgi0UXhxKg1r_3Sp33t5enS3O5t)
-
-**Layers:**
-- **Source**: Raw CSV files from CRM & ERP systems  
-- **Bronze**: Raw ingested tables  
-- **Silver**: Cleaned and conformed data  
-- **Gold**: Final dimensional views for reporting
-
----
-### Data Flow 
-![Data Flow Diagram](https://drive.google.com/uc?export=view&id=1PObTRx9JagAKqo7aUtnnYgv3SVwjpaqz)
----
-### ✅ Key Features
-
-- Ingested 6 structured CRM/ERP datasets
-- Cleaned and normalized raw data in Silver layer
-- Built 3 dimensional views in Gold:
-  - `dim_customers`
-  - `dim_products`
-  - `fact_sales`
-- Ready for integration with BI tools (Power BI/Tableau)
+![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
+![T-SQL](https://img.shields.io/badge/T--SQL-ETL_Pipeline-blue?style=for-the-badge)
+![Architecture](https://img.shields.io/badge/Architecture-Medallion_(Bronze--Silver--Gold)-f59e0b?style=for-the-badge)
 
 ---
 
-### 🔧 ETL Process
+## 🖼️ Architecture & Star Schema Previews
 
-#### 🥉 Bronze Layer
-- Loaded CSVs into:
-  - `crm_cust_info`, `crm_prd_info`, `crm_sales_details`
-  - `erp_cust_az12`, `erp_loc_a101`, `erp_px_cat_g1v2`
+### Medallion Architecture (Bronze → Silver → Gold)
+![Data Warehouse Architecture](docs/architecture.png)
 
-#### 🥈 Silver Layer
-- Standardized country names, product categories
-- Cleaned duplicates and nulls
-- Derived product categories, cost bands
-- ## 🧱 Transformations done 
+### Gold Layer Star Schema
+![Star Schema Diagram](docs/star_schema.png)
 
-![Transformations](https://drive.google.com/uc?export=view&id=1zF0fSYtVYM8qYbR-GLf9MRCj1emOi7wH)
+### End-to-End Data Flow
+![Data Flow Diagram](docs/data_flow%20.png)
 
-
-#### 🥇 Gold Layer
-- `dim_customers`: customer demographics + segmentation  
-- `dim_products`: product details + categories  
-- `fact_sales`: sales facts joined with dimensions
+### Silver Layer Transformations
+![Silver Layer Transformations](docs/transformations_done_silver.png)
 
 ---
 
-### 📊 Business Outcomes
+## 🎯 Key Business Impact & Technical Highlights
 
-- Segment customers by region, gender, and lifecycle value
-- Analyze product performance by category and sales
-- Track YoY trends and monthly revenue movements
-
----
-
-### 🧰 Tools & Techniques
-
-- SQL Server (SSMS)
-- T-SQL: Joins, CTEs, Window Functions, Views
-- Data Modeling: Star Schema (Facts + Dimensions)
-- Analytics-ready schema for BI visualization
+- **Unified 6 Disparate Sources (116,294 Raw Rows):** Consolidated CRM (`18,494` customers, `397` products, `60,398` sales orders) and ERP (`18,484` customer records, `18,484` locations, `37` product categories) into a single trusted reporting layer.
+- **Automated Stored-Procedure ETL (`silver.silver_transform_load`):** Implemented repeatable truncation/loading with execution-duration logging, `ROW_NUMBER()` deduplication on customer IDs, null handling, and standardized categorical mappings (`S/M` → `Single/Married`, `F/M` → `Female/Male`).
+- **Star Schema Gold Layer for BI:** Built conformed analytical views (`gold.dim_customers`, `gold.dim_products`, `gold.fact_sales`) filtering out historical/retired products and joining surrogate keys for fast Power BI/Tableau consumption.
+- **Automated Data Quality Checks:** Dedicated SQL validation scripts verifying Bronze ingestion integrity and Gold referential/metric consistency before reporting.
 
 ---
 
-### 📎 Sample Output: `fact_sales`
+## ⚙️ Layer-by-Layer Engineering Design
 
-| sls\_ord\_num | product\_key | customer\_key | sls\_order\_dt | sls\_sales | sls\_quantity | sls\_price |
-| ------------- | ------------ | ------------- | -------------- | ---------- | ------------- | ---------- |
-| SO43697       | 20           | **11005**     | 2010-12-29     | 3578       | 1             | 3578       |
-| SO43698       | 9            | **11003**     | 2010-12-29     | 3400       | 1             | 3400       |
-| SO43699       | 9            | **11003**     | 2010-12-29     | 3400       | 1             | 3400       |
-| SO43700       | 47           | 14501         | 2010-12-29     | 699        | 1             | 699        |
-
+| Layer | Purpose | Key Operations |
+|---|---|---|
+| **Bronze (`bronze.*`)** | Raw landing zone | `BULK INSERT` ingestion from 6 CRM & ERP CSVs (`crm_cust_info`, `crm_prd_info`, `crm_sales_details`, `erp_cust_az12`, `erp_loc_a101`, `erp_px_cat_g1v2`) |
+| **Silver (`silver.*`)** | Cleansed & conformed data | `silver.silver_transform_load` stored procedure: `TRIM()`, `CASE` normalization, `ROW_NUMBER()` deduplication (`flag_last = 1`), date parsing, and quality validation |
+| **Gold (`gold.*`)** | Analytics-ready Star Schema | Views `gold.dim_customers`, `gold.dim_products` (active SKUs via `prd_end_dt IS NULL`), and `gold.fact_sales` with surrogate keys (`customer_key`, `product_key`) |
 
 ---
 
-### 👤 Author
+## 📂 Repository Structure
 
-Hi, I'm **Akkala Sai Krishna** — a data engineering enthusiast passionate about building scalable data solutions with SQL and modern warehouse design.
-
-🔗 [LinkedIn](https://www.linkedin.com/in/sai-krishna-akkala07/)
+```text
+DataWareHouse/
+├── Datasets/
+│   ├── crm/                     # cust_info.csv, prd_info.csv, sales_details.csv
+│   └── erp/                     # CUST_AZ12.csv, LOC_A101.csv, PX_CAT_G1V2.csv
+├── Scripts/
+│   ├── 01_create_db&schemas.sql # Creates DataWarehouse DB + bronze/silver/gold schemas
+│   ├── 02_create_tables_bronze.sql
+│   ├── 03_load_bronze.sql
+│   ├── 04_build_silver.sql      # Stored procedure: silver.silver_transform_load
+│   └── 05_build_gold.sql        # Gold views: dim_customers, dim_products, fact_sales
+├── tests/
+│   ├── qulaity_check_bronze.sql # Bronze validation queries
+│   └── quality_check_gold.sql   # Gold integrity checks
+├── docs/
+│   ├── architecture.png
+│   ├── star_schema.png
+│   ├── data_flow .png
+│   └── transformations_done_silver.png
+└── README.md
+```
 
 ---
 
-### 🏷️ Tags  
-`#SQL` `#DataWarehouse` `#ETL` `#CRM` `#ERP` `#FactDimensionModel` `#TSQL` `#BI`
+## 🚀 How to Run Locally
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/sai-krishna-akkala/DataWareHouse.git
+   ```
+2. **Execute scripts in SQL Server Management Studio (SSMS) in order:**
+   - Run `Scripts/01_create_db&schemas.sql`
+   - Run `Scripts/02_create_tables_bronze.sql`
+   - Update local CSV paths in `Scripts/03_load_bronze.sql` and execute
+   - Run `Scripts/04_build_silver.sql` and execute `EXEC silver.silver_transform_load;`
+   - Run `Scripts/05_build_gold.sql` to create Gold reporting views
+3. **Validate Data Quality:** Run scripts inside `tests/` to verify zero duplicate keys or broken joins.
+
+---
+
+**Author:** Akkala Venkata Sai Krishna · [Portfolio](https://sai-krishna-akkala.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/venkata-krishna03)
